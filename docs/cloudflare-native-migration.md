@@ -100,3 +100,5 @@ A separate UI Worker project is configured on the staging branch:
 The existing Agent Worker remains a separate project. The UI Worker is not yet considered deployed until its first Workers Builds Preview completes successfully and its generated URL is verified. The Cloudflare build project's Production commands are intentionally no-op; no Production deploy is authorized.
 
 The UI Worker declares `AGENT_AUTH_SECRET` as a runtime secret binding. Do not enable the chat feature flag until the same secret is configured on both Preview Workers and the exact UI Preview origin is configured as `WEB_ORIGIN` on the Agent Worker.
+
+Preview build trigger is configured to watch the staging branch; its Preview-only command is separate from the Agent Worker build configuration.
