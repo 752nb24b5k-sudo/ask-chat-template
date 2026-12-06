@@ -22,7 +22,7 @@ The Workers Builds Preview command runs `pnpm typecheck && npm run typecheck --p
 A separate Next.js production build was attempted after adding the missing AI SDK React package, but the build remained at
 `Creating an optimized production build ...` without further logs and was cancelled. Do not treat the Next.js production build as verified yet.
 
-The Worker is Preview-only. The workers.dev production endpoint remains disabled and Preview URLs are enabled. No Production deployment, DNS change, existing database migration, or runtime secret was performed.
+The Worker is Preview-only. The workers.dev production endpoint remains disabled and Preview URLs are enabled. No Production deployment, DNS change, existing database migration, or runtime secret was performed.\n\nThe Next.js app passed `vinext check`: 96% compatible, 11 supported features, 1 partial item (`cacheComponents`), and 0 unsupported APIs. `vinext init` has not been run because its Cloudflare setup requires explicit cache and image-optimization choices.
 
 ## Architecture implemented
 
@@ -47,7 +47,7 @@ The Worker is Preview-only. The workers.dev production endpoint remains disabled
 - `apps/web/app/_components/agent-chat.tsx`: backend switch and Preview label; Eve remains the fallback.
 - `scripts/link-agent-sdk.mjs`: links the isolated SDK dependencies into the Next.js app build.
 
-## Feature flag and Preview configuration
+## Cloudflare UI migration status\n\nThe existing UI is still a Next.js app under `apps/web`. Its `next.config.ts` enables `cacheComponents`, which vinext currently reports as experimental/incomplete. The app also retains Vercel-specific auth configuration. Do not enable Cloudflare chat mode until the UI has its own Cloudflare Preview deployment and the auth mode is confirmed.\n\n## Feature flag and Preview configuration
 
 The Cloudflare client is selected only when both values are present in the Next.js Preview build:
 
@@ -75,7 +75,7 @@ Before enabling the flag, configure the same random `AGENT_AUTH_SECRET` (at leas
 - Chat list metadata remains in the existing database; Durable Object SQLite owns the new message history.
 - Deleting a chat currently removes the chat-list/database record but does not yet delete its Durable Object history. Do not enable production traffic until this is fixed.
 - Worker-side rate limiting has not yet been added. The existing Next.js send action has a rate limit, but direct Worker traffic needs its own enforcement.
-- The API token endpoint uses the Next.js runtime environment; Cloudflare UI hosting must expose the Preview secret through the supported runtime binding mechanism.
+- The API token endpoint uses the Next.js runtime environment; Cloudflare UI hosting must expose the Preview secret through the supported runtime binding mechanism.\n- Password mode currently maps every password-authenticated visitor to the same viewer ID (`eve-chat-user`) and uses browser storage. It is suitable only for a single-user staging check, not multi-user isolation.\n- Vercel OAuth mode requires Neon, Better Auth, Upstash, and Vercel OAuth credentials. Those are not migrated to Cloudflare yet; a multi-user deployment needs a Cloudflare-compatible identity provider or an approved GitHub OAuth setup.
 - Existing Eve connections, tools, and user-code sandbox are not silently carried over.
 
 ## Rollback
