@@ -7,6 +7,13 @@ type Env = {
 };
 
 export class Assistant extends AIChatAgent<Env> {
+  override maxPersistedMessages = 200;
+
+  override chatRecovery = {
+    maxAttempts: 3,
+    terminalMessage: "The response was interrupted. Please try again.",
+  };
+
   async onChatMessage() {
     const ai = createAI({ binding: this.env.AI });
     const result = streamText({
