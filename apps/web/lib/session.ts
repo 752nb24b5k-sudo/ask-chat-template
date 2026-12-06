@@ -28,7 +28,7 @@ export async function getServerViewer(setupStatus?: SetupStatus): Promise<Viewer
     return getPasswordSessionFromHeaders(requestHeaders) ? PASSWORD_VIEWER : null;
   }
 
-  if (status.authMode !== "vercel") {
+  if (status.authMode !== "github") {
     return null;
   }
 
