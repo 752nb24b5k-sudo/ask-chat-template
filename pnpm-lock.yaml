@@ -291,6 +291,9 @@ importers:
       typescript:
         specifier: 7.0.2
         version: 7.0.2
+      unenv:
+        specifier: ^2.0.0-rc.24
+        version: 2.0.0-rc.25
 
 packages:
 
@@ -4251,6 +4254,12 @@ packages:
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
+  pathe@2.0.3:
+    resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
+
+  unenv@2.0.0-rc.25:
+    resolution: {integrity: sha512-oXXwuT7VhhvYRQdoy9H0f3Qqgo6kTo0Zbh/OzUxFkeSoZ6LtovJjV9Ocd3SnmKmRLndIS8yPFxo1cJbaexhRVA==}
+
 snapshots:
 
   '@ai-sdk/gateway@4.0.146(zod@4.6.7)':
@@ -8124,3 +8133,9 @@ snapshots:
   zod@4.6.7: {}
 
   zwitch@2.0.4: {}
+
+  pathe@2.0.3: {}
+
+  unenv@2.0.0-rc.25:
+    dependencies:
+      pathe: 2.0.3
