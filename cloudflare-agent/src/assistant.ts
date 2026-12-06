@@ -2,6 +2,10 @@ import { AIChatAgent } from "@cloudflare/ai-chat";
 import { createAI } from "agents/models/ai-sdk";
 import { convertToModelMessages, streamText } from "ai";
 
+type Env = {
+  AI: Ai;
+};
+
 export class Assistant extends AIChatAgent<Env> {
   async onChatMessage() {
     const ai = createAI({ binding: this.env.AI });

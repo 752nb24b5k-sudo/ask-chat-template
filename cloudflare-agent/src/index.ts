@@ -6,7 +6,7 @@ export { Assistant };
 
 type Env = {
   AI: Ai;
-  Assistant: DurableObjectNamespace<Assistant>;
+  Assistant: DurableObjectNamespace;
   AGENT_AUTH_SECRET?: string;
   WEB_ORIGIN?: string;
 };
@@ -60,12 +60,19 @@ export default {
       return json({ error: "Not found." }, 404, corsHeaders);
     }
 
-    const [agentName, instanceName] = url.pathname
-      .slice(routePrefix.length)
-      .split("/")
-      .map((part) => decodeURIComponent(part));
+    let routeParts: string[];
+    try {
+      routeParts = url.pathname
+        .slice(routePrefix.length)
+        .split("/")
+        .map((part) => decodeURIComponent(part));
+    } catch {
+      return json({ error: "Invalid agent path." }, 400, corsHeaders);
+    }
 
+    const [agentName, instanceName] = routeParts;
     if (
+      routeParts.length !== 2 ||
       agentName !== "Assistant" ||
       !instanceName ||
       !instanceName.startsWith(agentInstancePrefix(token.sub))
