@@ -17,3 +17,9 @@ apps/web/.next
 apps/web/.nuxt
 apps/web/.output
 apps/web/node_modules
+
+# OpenNext and Wrangler build artifacts
+.open-next
+apps/web/.open-next
+worker-bundle
+.wrangler
