@@ -1,0 +1,21 @@
+{
+  "name": "ask-chat-template-cloudflare-agent",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "deploy:preview": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/ai-chat": "0.10.1",
+    "agents": "0.35.0",
+    "ai": "7.0.173"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20261206.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.52.0"
+  }
+}

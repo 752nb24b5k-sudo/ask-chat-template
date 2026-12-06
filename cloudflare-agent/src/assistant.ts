@@ -1,0 +1,15 @@
+import { AIChatAgent } from "@cloudflare/ai-chat";
+import { createAI } from "agents/models/ai-sdk";
+import { convertToModelMessages, streamText } from "ai";
+
+export class Assistant extends AIChatAgent<Env> {
+  async onChatMessage() {
+    const ai = createAI({ binding: this.env.AI });
+    const result = streamText({
+      model: ai("@cf/zai-org/glm-4.7-flash"),
+      messages: await convertToModelMessages(this.messages),
+    });
+
+    return result.toUIMessageStreamResponse();
+  }
+}
