@@ -1,6 +1,6 @@
 "use client";
 
-import { GithubIcon, LockKeyholeIcon } from "lucide-react";
+import { Github, LockKeyholeIcon } from "lucide-react";
 import { PasswordSignInForm } from "@/components/auth/password-sign-in-form";
 import { SignInButton } from "@/components/auth/sign-in-button";
 import {
@@ -37,7 +37,7 @@ export function SignInModal({
             {usesPassword ? (
               <LockKeyholeIcon className="size-4 text-foreground" />
             ) : (
-              <GithubIcon className="size-4 text-foreground" />
+              <Github className="size-4 text-foreground" />
             )}
           </div>
           <DialogTitle>
