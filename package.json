@@ -21,7 +21,7 @@
     "dev:web": "pnpm prepare:agent-sdk && next dev apps/web",
     "start:eve": "eve start",
     "typecheck": "pnpm prepare:agent-sdk && next typegen apps/web && tsgo --noEmit -p apps/web/tsconfig.json",
-    "prepare:agent-sdk": "npm install --prefix cloudflare-agent && node scripts/link-agent-sdk.mjs"
+    "prepare:agent-sdk": "npm ci --prefix cloudflare-agent && node scripts/link-agent-sdk.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.1.0",
