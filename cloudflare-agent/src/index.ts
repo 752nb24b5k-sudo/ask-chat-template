@@ -25,6 +25,16 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
+    if (url.pathname === "/" && request.method === "GET") {
+      return json({
+        service: "ask-chat-template-agent",
+        status: "ok",
+        message: "Cloudflare Agent API is running. Open the web application to use chat.",
+        health: "/health",
+        api: "/api/agents/assistant/{instance}",
+      });
+    }
+
     if (url.pathname === "/health") {
       return json({
         service: "ask-chat-template-agent",
