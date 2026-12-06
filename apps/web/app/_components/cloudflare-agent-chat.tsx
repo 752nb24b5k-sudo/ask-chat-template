@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { UIMessage } from "ai";
 import { useChatShell } from "@/app/_components/chat-shell-context";
 import type {
-  AgentChatController,
   AgentChatControllerStatus,
   AgentChatSessionProps,
   DraftHandlers,
@@ -39,7 +38,7 @@ const IDLE_STATUS: AgentChatControllerStatus = {
   isEmpty: true,
 };
 
-function encodeUserId(userId: string) {
+function normalizeWorkerHost(value?: string) {\n  if (!value?.trim()) return undefined;\n  try {\n    const normalized = value.trim().includes("://") ? value.trim() : `https://${value.trim()}`;\n    return new URL(normalized).host;\n  } catch {\n    return undefined;\n  }\n}\n\nfunction encodeUserId(userId: string) {
   let binary = "";
   for (const byte of new TextEncoder().encode(userId)) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=/g, "");
@@ -49,7 +48,7 @@ function getMessageText(message: UIMessage) {
   return message.parts
     .filter((part) => part.type === "text")
     .map((part) => (part.type === "text" ? part.text : ""))
-    .join("\\n")
+    .join("\n")
     .trim();
 }
 
@@ -79,7 +78,7 @@ export function CloudflareAgentChatSession({
   const [queuedMessage, setQueuedMessage] = useState<QueuedMessage | null>(null);
   const sendInFlightRef = useRef(false);
   const storageMode = setupStatus.storageMode;
-  const workerHost = process.env.NEXT_PUBLIC_CLOUDFLARE_AGENT_HOST?.replace(/^https?:\\/\\//, "").replace(/\\/+$/, "");
+  const workerHost = normalizeWorkerHost(process.env.NEXT_PUBLIC_CLOUDFLARE_AGENT_HOST);
 
   const agentName = useMemo(() => {
     const prefix = viewer ? `u_${encodeUserId(viewer.id)}_` : "unauthenticated_";
