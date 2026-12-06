@@ -355,7 +355,7 @@ export function CloudflareAgentChatSession({
           {isChatRoute ? <div className="h-12 shrink-0" /> : null}
           <ChatConversation>
             <ChatConversationContent>
-              {messages.map((message) => (
+              {messages.map((message: UIMessage) => (
                 <CloudflareMessage key={message.id} message={message} />
               ))}
               {displayPendingMessage && !pendingIsAlreadyInHistory ? (
