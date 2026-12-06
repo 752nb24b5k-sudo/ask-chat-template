@@ -9,7 +9,7 @@
   "scripts": {
     "build": "pnpm build:eve && pnpm build:web",
     "build:eve": "eve build",
-    "build:web": "next build --turbopack apps/web",
+    "build:web": "cd apps/web && ../../node_modules/.bin/next build --turbopack .",
     "build:worker": "cd apps/web && SKIP_NEXT_APP_BUILD=true ../../node_modules/.bin/opennextjs-cloudflare build --config=../../wrangler.jsonc",
     "preview:worker": "pnpm build:web && cd apps/web && SKIP_NEXT_APP_BUILD=true ../../node_modules/.bin/opennextjs-cloudflare build --config=../../wrangler.jsonc && ../../node_modules/.bin/opennextjs-cloudflare preview --config=../../wrangler.jsonc",
     "db:generate": "drizzle-kit generate --config apps/web/drizzle.config.ts",
