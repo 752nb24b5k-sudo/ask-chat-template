@@ -6,16 +6,17 @@
   "scripts": {
     "dev": "wrangler dev",
     "typecheck": "tsc --noEmit",
-    "deploy:preview": "wrangler deploy"
+    "deploy:preview": "wrangler preview"
   },
   "dependencies": {
-    "@cloudflare/ai-chat": "0.10.1",
+    "@ai-sdk/provider": "^4.0.0",
+    "@cloudflare/ai-chat": "0.12.4",
     "agents": "0.35.0",
     "ai": "7.0.173"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261203.1",
     "typescript": "5.9.3",
-    "wrangler": "^4.52.0"
+    "wrangler": "4.171.0"
   }
 }
