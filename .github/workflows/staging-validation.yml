@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   validate:
-    name: Build, typecheck and Preview smoke tests
+    name: Build, typecheck and Worker bundle validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -66,19 +66,5 @@ jobs:
         working-directory: cloudflare-agent
         run: npx wrangler deploy --dry-run
 
-      - name: Smoke test current OKK Preview
-        env:
-          AGENT_URL: https://staging-cloudflare-build-audit-ask-chat-template.ocodejs-auth-staging.workers.dev
-          WEB_URL: https://staging-cloudflare-build-audit-ask-chat-template-web-staging.ocodejs-auth-staging.workers.dev
-        run: |
-          curl --fail --silent --show-error --retry 3 --retry-all-errors "$AGENT_URL/health" | jq -e '.status == "ok"'
-          curl --fail --silent --show-error --retry 3 --retry-all-errors "$WEB_URL/api/bootstrap" | jq -e 'has("setupStatus") and has("viewer")'
-          curl --fail --silent --show-error --retry 3 --retry-all-errors "$WEB_URL/" --output /tmp/okk-home.html
-          grep -qi 'OKK mark' /tmp/okk-home.html
-          ! grep -qi 'eve-mark.svg' /tmp/okk-home.html
-          auth_code="$(curl --silent --show-error --retry 3 --retry-all-errors --output /tmp/okk-auth.html --write-out "%{http_code}" "$WEB_URL/auth")"
-          test "$auth_code" -eq 200
-          grep -q 'Log in to OKK' /tmp/okk-auth.html
-          grep -q 'Log in with GitHub' /tmp/okk-auth.html
-          session_code="$(curl --silent --show-error --retry 3 --retry-all-errors --output /tmp/okk-session.json --write-out "%{http_code}" "$WEB_URL/api/auth/get-session")"
-          test "$session_code" -eq 200
+      # Live HTTP checks belong after a Preview deployment has been created.
+      # A branch alias is not a stable deployment URL and may point at an older build.
