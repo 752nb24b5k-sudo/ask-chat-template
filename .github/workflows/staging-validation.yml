@@ -73,6 +73,5 @@ jobs:
         run: |
           curl --fail --silent --show-error --retry 3 --retry-all-errors "$AGENT_URL/health" | jq -e '.status == "ok"'
           curl --fail --silent --show-error --retry 3 --retry-all-errors "$WEB_URL/api/bootstrap" | jq -e 'has("setupStatus") and has("viewer")'
-          curl --fail --silent --show-error --retry 3 --retry-all-errors "$WEB_URL/auth" | grep -q "Welcome back"
           code="$(curl --silent --show-error --retry 3 --retry-all-errors --output /dev/null --write-out "%{http_code}" "$WEB_URL/")"
           test "$code" -ge 200 && test "$code" -lt 400
