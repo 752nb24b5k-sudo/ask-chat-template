@@ -75,3 +75,6 @@ jobs:
           curl --fail --silent --show-error --retry 3 --retry-all-errors "$WEB_URL/api/bootstrap" | jq -e 'has("setupStatus") and has("viewer")'
           code="$(curl --silent --show-error --retry 3 --retry-all-errors --output /dev/null --write-out "%{http_code}" "$WEB_URL/")"
           test "$code" -ge 200 && test "$code" -lt 400
+          auth_code="$(curl --silent --show-error --retry 3 --retry-all-errors --output /tmp/okk-auth.html --write-out "%{http_code}" "$WEB_URL/auth")"
+          test "$auth_code" -eq 200
+          grep -q "Build. Ship. Create." /tmp/okk-auth.html
