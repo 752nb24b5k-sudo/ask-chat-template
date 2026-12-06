@@ -14,16 +14,28 @@ function decodeBase64Url(value: string) {
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
+function getPresentedToken(request: Request) {
+  const isWebSocketUpgrade = request.headers.get("upgrade")?.toLowerCase() === "websocket";
+
+  if (isWebSocketUpgrade) {
+    // Browsers cannot attach Authorization headers to WebSocket upgrades.
+    // Only short-lived signed tokens are accepted in the query string.
+    return new URL(request.url).searchParams.get("token");
+  }
+
+  const authorization = request.headers.get("authorization");
+  return authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
+}
+
 export async function verifyAgentToken(
   request: Request,
   secret: string | undefined,
 ): Promise<AgentTokenPayload | null> {
   if (!secret) return null;
 
-  const authorization = request.headers.get("authorization");
-  if (!authorization?.startsWith("Bearer ")) return null;
+  const token = getPresentedToken(request);
+  if (!token) return null;
 
-  const token = authorization.slice("Bearer ".length);
   const parts = token.split(".");
   if (parts.length !== 3) return null;
 

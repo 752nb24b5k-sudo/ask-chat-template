@@ -9,11 +9,17 @@ function encodeBase64Url(value: Uint8Array) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 
+function encodeAgentInstancePrefix(userId: string) {
+  return `u_${encodeBase64Url(encoder.encode(userId))}_`;
+}
+
+function encodeBase64UrlPayload(value: Record<string, unknown>) {
+  return encodeBase64Url(encoder.encode(JSON.stringify(value)));
+}
+
 async function signToken(secret: string, payload: Record<string, unknown>) {
-  const header = encodeBase64Url(
-    encoder.encode(JSON.stringify({ alg: "HS256", typ: "JWT" })),
-  );
-  const body = encodeBase64Url(encoder.encode(JSON.stringify(payload)));
+  const header = encodeBase64UrlPayload({ alg: "HS256", typ: "JWT" });
+  const body = encodeBase64UrlPayload(payload);
   const unsigned = `${header}.${body}`;
   const key = await crypto.subtle.importKey(
     "raw",
@@ -55,7 +61,11 @@ export async function GET() {
   });
 
   return NextResponse.json(
-    { token, expiresAt: new Date((now + 300) * 1000).toISOString() },
+    {
+      token,
+      agentInstancePrefix: encodeAgentInstancePrefix(viewer.id),
+      expiresAt: new Date((now + 300) * 1000).toISOString(),
+    },
     { headers: { "cache-control": "no-store" } },
   );
 }
