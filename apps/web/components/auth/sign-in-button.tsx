@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { useState } from "react";
-import { Github, Loader2Icon } from "lucide-react";
+import { Code2Icon, Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
@@ -50,7 +50,7 @@ export function SignInButton({
       type="button"
       variant={variant}
     >
-      {pending ? <Loader2Icon className="size-3.5 animate-spin" /> : <Github className="size-4" />}
+      {pending ? <Loader2Icon className="size-3.5 animate-spin" /> : <Code2Icon className="size-4" />}
       {pending ? "Connecting..." : (children ?? "Continue with GitHub")}
     </Button>
   );
