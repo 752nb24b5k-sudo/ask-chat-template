@@ -73,7 +73,7 @@ export default {
     const [agentName, instanceName] = routeParts;
     if (
       routeParts.length !== 2 ||
-      agentName !== "Assistant" ||
+      agentName !== "assistant" ||
       !instanceName ||
       !instanceName.startsWith(agentInstancePrefix(token.sub))
     ) {
