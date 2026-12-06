@@ -90,8 +90,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Build complete Eve and Next.js application
-        run: pnpm build
+      - name: Build Eve runtime
+        run: pnpm build:eve
 
       - name: Build OpenNext Worker for the apps/web Next.js application
         run: pnpm run build:worker

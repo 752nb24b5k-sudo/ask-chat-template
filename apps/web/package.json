@@ -1,0 +1,9 @@
+{
+  "name": "ask-chat-template-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "build": "pnpm --dir ../.. build:web"
+  }
+}
