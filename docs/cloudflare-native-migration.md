@@ -81,3 +81,22 @@ Before enabling the flag, configure the same random `AGENT_AUTH_SECRET` (at leas
 ## Rollback
 
 The existing Eve application path remains intact. Keep the Cloudflare feature flag unset to use Eve. The new Worker is isolated to Preview; no Production routing switch or DNS change is part of this migration.
+
+
+## Separate Cloudflare UI Worker Preview
+
+A separate UI Worker project is configured on the staging branch:
+
+- Worker: `ask-chat-template-web-staging`
+- Vite root: `apps/web`
+- Framework runtime: vinext + Cloudflare Vite plugin v2
+- Cache: none
+- Data cache: none
+- Image optimization: none
+- Prerender: disabled
+- Preview-only build command: `pnpm install --no-frozen-lockfile`
+- Preview deploy command: `pnpm exec vinext-cloudflare previews deploy --preview-name staging-cloudflare-build-audit --mode staging`
+
+The existing Agent Worker remains a separate project. The UI Worker is not yet considered deployed until its first Workers Builds Preview completes successfully and its generated URL is verified. The Cloudflare build project's Production commands are intentionally no-op; no Production deploy is authorized.
+
+The UI Worker declares `AGENT_AUTH_SECRET` as a runtime secret binding. Do not enable the chat feature flag until the same secret is configured on both Preview Workers and the exact UI Preview origin is configured as `WEB_ORIGIN` on the Agent Worker.
