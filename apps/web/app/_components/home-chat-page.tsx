@@ -44,59 +44,39 @@ export function HomeChatPage() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!viewer) {
-      return;
-    }
-
-    const restoredDraft = window.sessionStorage.getItem("eve-chat-draft");
-
+    if (!viewer) return;
+    const restoredDraft = window.sessionStorage.getItem("okk-chat-draft");
     if (restoredDraft) {
       setDraft(restoredDraft);
-      window.sessionStorage.removeItem("eve-chat-draft");
+      window.sessionStorage.removeItem("okk-chat-draft");
     }
   }, [viewer]);
 
-  useEffect(() => {
-    setDismissedError(null);
-  }, [clientError]);
+  useEffect(() => setDismissedError(null), [clientError]);
 
   const handleSubmit = useCallback(
     (text: string) => {
       const message = text.trim();
-
-      if (!message || submittingRef.current) {
-        return;
-      }
-
+      if (!message || submittingRef.current) return;
       setClientError(null);
-
       const lengthError = getChatMessageLengthError(message);
-
       if (lengthError) {
         setClientError(lengthError);
         return;
       }
-
       if (!setupReady) {
-        setClientError(
-          getHomeComposerDisabledReason({ setupStatus, submitting }) ??
-            "Finish setup before chatting.",
-        );
+        setClientError(getHomeComposerDisabledReason({ setupStatus, submitting }) ?? "Finish setup before chatting.");
         return;
       }
-
       if (!viewer) {
         requestSignIn(message);
         return;
       }
-
       submittingRef.current = true;
       setSubmitting(true);
       setDraft("");
-
       const provisionalChatId = createProvisionalChatId();
       const didStoreMessage = writePendingChatMessage(provisionalChatId, message);
-
       if (!didStoreMessage) {
         submittingRef.current = false;
         setSubmitting(false);
@@ -104,7 +84,6 @@ export function HomeChatPage() {
         setClientError("Failed to start chat.");
         return;
       }
-
       setActiveChatId(provisionalChatId);
       router.push(`/chat/${provisionalChatId}`, { scroll: false });
     },
@@ -112,30 +91,22 @@ export function HomeChatPage() {
   );
 
   const composerDisabled = !setupReady;
-  const composerDisabledReason = getHomeComposerDisabledReason({
-    setupStatus,
-    submitting,
-  });
+  const composerDisabledReason = getHomeComposerDisabledReason({ setupStatus, submitting });
 
-  if (pathname !== "/") {
-    return null;
-  }
+  if (pathname !== "/") return null;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col pt-14 md:pt-8">
-      {toastError ? (
-        <ErrorToast message={toastError} onDismiss={() => setDismissedError(toastError)} />
-      ) : null}
-
+      {toastError ? <ErrorToast message={toastError} onDismiss={() => setDismissedError(toastError)} /> : null}
       <div className="flex min-h-0 flex-1 flex-col justify-between px-4 pt-8 pb-4 sm:px-6 sm:pb-6">
         <div className="flex min-h-0 flex-1 items-center justify-center pb-20 sm:pb-[12vh]">
           <div className="w-full max-w-2xl space-y-5 sm:space-y-7 md:space-y-8">
-            <h1 className="flex justify-center">
+            <h1 className="flex justify-center" aria-label="OKK">
               <img
-                alt="eve"
-                className="size-16 select-none invert sm:size-20 md:size-24 dark:invert-0"
+                alt="OKK"
+                className="size-16 select-none sm:size-20 md:size-24"
                 draggable={false}
-                src="/eve.svg"
+                src="/okk-mark.svg"
               />
             </h1>
             <ChatComposer
@@ -167,16 +138,9 @@ function getHomeComposerDisabledReason({
   readonly submitting: boolean;
 }) {
   if (!setupStatus.appReady) {
-    const missing = setupStatus.missing.length
-      ? ` Missing: ${setupStatus.missing.join(", ")}.`
-      : "";
-
+    const missing = setupStatus.missing.length ? ` Missing: ${setupStatus.missing.join(", ")}.` : "";
     return `Finish setup before chatting.${missing}`;
   }
-
-  if (submitting) {
-    return "Preparing chat.";
-  }
-
+  if (submitting) return "Preparing chat.";
   return undefined;
 }
