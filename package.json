@@ -21,7 +21,12 @@
     "dev:web": "pnpm prepare:agent-sdk && next dev apps/web",
     "start:eve": "eve start",
     "typecheck": "pnpm prepare:agent-sdk && next typegen apps/web && tsgo --noEmit -p apps/web/tsconfig.json",
-    "prepare:agent-sdk": "npm ci --prefix cloudflare-agent && node scripts/link-agent-sdk.mjs"
+    "prepare:agent-sdk": "npm ci --prefix cloudflare-agent && node scripts/link-agent-sdk.mjs",
+    "dev:vinext": "vite --config vite.config.ts dev",
+    "build:vinext": "vite --config vite.config.ts build",
+    "preview:vinext": "vite --config vite.config.ts preview",
+    "deploy:vinext": "vinext-cloudflare deploy",
+    "preview:vinext:staging": "vinext-cloudflare previews deploy --preview-name staging-cloudflare-build-audit --mode staging"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.1.0",
@@ -47,14 +52,17 @@
     "lucide-react": "1.33.0",
     "next": "16.4.1",
     "radix-ui": "1.6.7",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "shiki": "4.3.1",
     "streamdown": "2.5.0",
     "tailwind-merge": "3.6.0",
     "tailwindcss": "4.3.3",
     "use-stick-to-bottom": "1.1.6",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "vinext": "1.4.7",
+    "@vinext/cloudflare": "1.4.7",
+    "react-server-dom-webpack": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "26.x",
@@ -63,7 +71,11 @@
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
     "drizzle-kit": "0.31.10",
     "typescript": "7.0.2",
-    "unenv": "^2.0.0-rc.24"
+    "unenv": "^2.0.0-rc.24",
+    "vite": "8.3.0",
+    "@vitejs/plugin-rsc": "0.5.41",
+    "@cloudflare/vite-plugin": "2.0.0-rc.3",
+    "cf": "1.0.0-beta.18"
   },
   "engines": {
     "node": "26.x"
