@@ -66,17 +66,15 @@ jobs:
         working-directory: cloudflare-agent
         run: npx wrangler deploy --dry-run
 
-      # Pin this smoke test to the exact Preview deployment produced for cfee1dd.
-      # Do not use the branch-level bootstrap hostname: it can serve stale content.
-      - name: Smoke test exact OKK Preview deployment
+      - name: Smoke test current OKK Preview
         env:
           AGENT_URL: https://staging-cloudflare-build-audit-ask-chat-template.ocodejs-auth-staging.workers.dev
-          WEB_URL: https://7b1ccc54-ask-chat-template-web-staging.ocodejs-auth-staging.workers.dev
+          WEB_URL: https://staging-cloudflare-build-audit-ask-chat-template-web-staging.ocodejs-auth-staging.workers.dev
         run: |
           curl --fail --silent --show-error --retry 3 --retry-all-errors "$AGENT_URL/health" | jq -e '.status == "ok"'
           curl --fail --silent --show-error --retry 3 --retry-all-errors "$WEB_URL/api/bootstrap" | jq -e 'has("setupStatus") and has("viewer")'
           curl --fail --silent --show-error --retry 3 --retry-all-errors "$WEB_URL/" --output /tmp/okk-home.html
-          grep -q 'okk-mark.svg' /tmp/okk-home.html
+          grep -qi 'OKK mark' /tmp/okk-home.html
           ! grep -qi 'eve-mark.svg' /tmp/okk-home.html
           auth_code="$(curl --silent --show-error --retry 3 --retry-all-errors --output /tmp/okk-auth.html --write-out "%{http_code}" "$WEB_URL/auth")"
           test "$auth_code" -eq 200

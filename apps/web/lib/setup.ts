@@ -28,22 +28,20 @@ export function isRateLimitConfigured() {
 }
 
 export function getInitialSetupStatus(): SetupStatus {
-  return createSetupStatus({
-    databaseSchemaReady: isDatabaseConfigured(),
-  });
+  return createSetupStatus({ databaseSchemaReady: isDatabaseConfigured() });
 }
 
 export async function getSetupStatus(): Promise<SetupStatus> {
   const databaseConfigured = isDatabaseConfigured();
-  const fullEnvironmentReady = databaseConfigured && isAuthConfigured() && isRateLimitConfigured();
-  const databaseSchemaReady = fullEnvironmentReady ? await isDatabaseSchemaReady() : false;
+  const authConfigured = isAuthConfigured();
+  const databaseSchemaReady =
+    databaseConfigured && authConfigured ? await isDatabaseSchemaReady() : false;
 
   return createSetupStatus({ databaseSchemaReady });
 }
 
 export async function isAppConfigured() {
   const status = await getSetupStatus();
-
   return status.appReady;
 }
 
@@ -56,16 +54,16 @@ function createSetupStatus({
   const githubAuthReady = isAuthConfigured();
   const rateLimitReady = isRateLimitConfigured();
   const databaseReady = databaseConfigured && databaseSchemaReady;
-  const fullEnvironmentReady = databaseConfigured && githubAuthReady && rateLimitReady;
+  const githubEnvironmentReady = databaseConfigured && githubAuthReady;
   const passwordReady = isPasswordConfigured();
   const localDevReady = isLocalDevelopment();
   const connectionsAvailable = localDevReady || CONNECTION_ENV_KEYS.some(hasEnv);
 
-  if (fullEnvironmentReady) {
+  if (githubEnvironmentReady) {
     return {
       appReady: databaseReady,
       authMode: "github",
-      authReady: githubAuthReady,
+      authReady: true,
       connectionsAvailable,
       databaseConfigured,
       databaseReady,
@@ -101,7 +99,7 @@ function createSetupStatus({
     databaseSchemaReady,
     missing: [
       PASSWORD_ENV_KEY,
-      "or DATABASE_URL, BETTER_AUTH_SECRET, GitHub OAuth credentials, and Upstash configuration",
+      "or DATABASE_URL, BETTER_AUTH_SECRET, GitHub OAuth credentials, and database migrations",
     ],
     rateLimitReady,
     storageMode: "browser",

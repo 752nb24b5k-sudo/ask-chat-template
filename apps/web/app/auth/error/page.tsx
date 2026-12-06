@@ -4,19 +4,16 @@ import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 
 const SETUP_DOCS_URL =
-  "https://github.com/vercel/eve/blob/main/apps/templates/eve-chat-template/docs/setup-and-deploy.md";
-const SIGN_IN_WITH_VERCEL_URL =
-  "https://vercel.com/docs/sign-in-with-vercel/getting-started#prerequisites";
-const SIGN_IN_WITH_VERCEL_SCOPES_URL =
-  "https://vercel.com/docs/sign-in-with-vercel/scopes-and-permissions";
+  "https://github.com/752nb24b5k-sudo/ask-chat-template#setup";
+const GITHUB_OAUTH_DOCS_URL = "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps";
 
-export default async function AuthErrorPage({
+export default function AuthErrorPage({
   searchParams,
 }: {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10 text-foreground">
+    <main className="flex min-h-dvh items-center justify-center bg-black px-4 py-10 font-mono text-white">
       <Suspense fallback={<AuthErrorCard message={getAuthErrorMessage()} />}>
         <AuthErrorContent searchParams={searchParams} />
       </Suspense>
@@ -31,10 +28,8 @@ async function AuthErrorContent({
 }) {
   const params = await searchParams;
   const error = getParam(params.error);
-  const errorDescription = getParam(params.error_description);
-  const message = getAuthErrorMessage(error, errorDescription);
-
-  return <AuthErrorCard error={error} message={message} />;
+  const description = getParam(params.error_description);
+  return <AuthErrorCard error={error} message={getAuthErrorMessage(error, description)} />;
 }
 
 function AuthErrorCard({
@@ -45,50 +40,27 @@ function AuthErrorCard({
   readonly message: ReturnType<typeof getAuthErrorMessage>;
 }) {
   return (
-    <div className="w-full max-w-xl rounded-lg border border-border bg-card p-6 shadow-sm">
+    <section className="w-full max-w-xl border border-[#262626] bg-black p-6 sm:p-8">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-destructive">
-          <AlertCircleIcon className="size-4" />
-        </div>
-        <div className="min-w-0 space-y-2">
-          <p className="text-sm font-medium text-muted-foreground">Authentication setup</p>
-          <h1 className="text-2xl font-semibold tracking-normal">{message.title}</h1>
-          <p className="text-sm leading-6 text-muted-foreground">{message.body}</p>
-          {error ? (
-            <p className="rounded-md border border-border bg-muted/30 px-3 py-2 font-mono text-xs text-muted-foreground">
-              {error}
-            </p>
-          ) : null}
+        <AlertCircleIcon className="mt-1 size-5 shrink-0 text-red-400" />
+        <div className="min-w-0 space-y-3">
+          <p className="text-xs uppercase tracking-[.2em] text-white/45">OKK authentication</p>
+          <h1 className="text-xl font-semibold">{message.title}</h1>
+          <p className="text-sm leading-7 text-white/60">{message.body}</p>
+          {error ? <p className="border border-[#262626] px-3 py-2 text-xs text-white/50">{error}</p> : null}
         </div>
       </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <Button asChild className="h-8 rounded-md px-3 text-sm">
-          <Link href="/">
-            <ArrowLeftIcon className="size-4" />
-            Back to chat
-          </Link>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button asChild className="rounded-none" variant="outline">
+          <Link href="/auth"><ArrowLeftIcon className="size-4" />Back to sign in</Link>
         </Button>
-        <Button asChild className="h-8 rounded-md px-3 text-sm" variant="outline">
-          <a href={SETUP_DOCS_URL} rel="noreferrer" target="_blank">
-            Setup guide
-            <ExternalLinkIcon className="size-3.5" />
-          </a>
-        </Button>
-        <Button asChild className="h-8 rounded-md px-3 text-sm" variant="outline">
-          <a
-            href={
-              error === "email_not_found" ? SIGN_IN_WITH_VERCEL_SCOPES_URL : SIGN_IN_WITH_VERCEL_URL
-            }
-            rel="noreferrer"
-            target="_blank"
-          >
-            Vercel OAuth docs
-            <ExternalLinkIcon className="size-3.5" />
+        <Button asChild className="rounded-none" variant="outline">
+          <a href={error === "auth_env_missing" ? GITHUB_OAUTH_DOCS_URL : SETUP_DOCS_URL} rel="noreferrer" target="_blank">
+            Setup guide <ExternalLinkIcon className="size-4" />
           </a>
         </Button>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -97,61 +69,32 @@ function getParam(value: string | string[] | undefined) {
 }
 
 function getAuthErrorMessage(error?: string, description?: string) {
-  if (error === "email_not_found") {
-    return {
-      title: "Vercel email scope is missing",
-      body: "Enable the email scope in your Vercel App, save the app, and try signing in again. Better Auth needs Vercel to return an email address for the signed-in user.",
-    };
-  }
-
-  if (error === "invalid_scope") {
-    return {
-      title: "Vercel OAuth scopes need attention",
-      body: "The requested Vercel OAuth scope is not enabled for this app. Enable openid, email, and profile in the Vercel App settings, then try again.",
-    };
-  }
-
   if (error === "database_not_configured") {
     return {
-      title: "Neon is not connected",
-      body: "Connect Neon Postgres to this Vercel project so DATABASE_URL is available, then run database migrations and try signing in again.",
+      title: "Preview database is not configured",
+      body: "The staging Worker needs its approved DATABASE_URL environment variable before GitHub sign-in can create a session. No database migration has been run.",
     };
   }
-
   if (error === "database_migrations_missing") {
     return {
-      title: "Database migrations are missing",
-      body: "Run production migrations with vercel env run -e production -- pnpm db:migrate, then try signing in again. This creates the Better Auth and chat tables.",
+      title: "Database schema is not ready",
+      body: "The staging database is missing one or more Better Auth tables. Review the staging database configuration before applying any migration.",
     };
   }
-
   if (error === "auth_env_missing") {
     return {
-      title: "Auth environment variables are missing",
-      body: "Set BETTER_AUTH_SECRET, NEXT_PUBLIC_VERCEL_APP_CLIENT_ID, and VERCEL_APP_CLIENT_SECRET, then redeploy or restart the dev server.",
+      title: "GitHub OAuth is not configured",
+      body: "Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET for this Preview, together with BETTER_AUTH_SECRET. Keep these values in Cloudflare secrets; never paste them into chat.",
     };
   }
-
   if (description?.toLowerCase().includes("callback")) {
     return {
-      title: "Callback URL is not allowed",
-      body: "Add the exact callback URL you are using to the Vercel App: /api/auth/callback/vercel, including the protocol, domain, and local port.",
+      title: "GitHub callback URL was rejected",
+      body: "The GitHub OAuth App must allow the exact callback URL for this Preview: /api/auth/callback/github.",
     };
   }
-
-  if (
-    description?.toLowerCase().includes("relation") ||
-    description?.toLowerCase().includes("table") ||
-    description?.toLowerCase().includes("database")
-  ) {
-    return {
-      title: "Database migrations may be missing",
-      body: "Run production migrations with vercel env run -e production -- pnpm db:migrate, then retry sign-in. This creates the Better Auth and chat tables.",
-    };
-  }
-
   return {
-    title: "Sign-in could not finish",
-    body: "Check the Vercel App callback URL, required scopes, Better Auth secret, and database migrations. The setup guide has the exact values to verify.",
+    title: "GitHub sign-in could not finish",
+    body: "Check the Preview OAuth credentials, callback URL, database connection and schema. The underlying provider response is intentionally not exposed here.",
   };
 }

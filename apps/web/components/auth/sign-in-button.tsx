@@ -23,43 +23,50 @@ export function SignInButton({
   readonly variant?: ComponentProps<typeof Button>["variant"];
 }) {
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   return (
-    <Button
-      aria-busy={pending}
-      className={cn("gap-2", className)}
-      disabled={disabled || pending}
-      onClick={async () => {
-        setPending(true);
+    <div className="w-full">
+      <Button
+        aria-busy={pending}
+        className={cn("gap-2", className)}
+        disabled={disabled || pending}
+        onClick={async () => {
+          setPending(true);
+          setError(null);
 
-        try {
-          onBeforeSignIn?.();
+          try {
+            onBeforeSignIn?.();
+            const result = await authClient.signIn.social({
+              provider: "github",
+              callbackURL: resolveCallbackPath(callbackPath),
+            });
 
-          const result = await authClient.signIn.social({
-            provider: "github",
-            callbackURL: resolveCallbackPath(callbackPath),
-          });
-
-          if (result?.error) {
+            if (result?.error) {
+              setError("GitHub sign-in is unavailable. Check the Preview OAuth configuration and try again.");
+              setPending(false);
+            }
+          } catch {
+            setError("Could not start GitHub sign-in. Check the Preview configuration and retry.");
             setPending(false);
           }
-        } catch {
-          setPending(false);
-        }
-      }}
-      type="button"
-      variant={variant}
-    >
-      {pending ? <Loader2Icon className="size-3.5 animate-spin" /> : <Code2Icon className="size-4" />}
-      {pending ? "Connecting..." : (children ?? "Continue with GitHub")}
-    </Button>
+        }}
+        type="button"
+        variant={variant}
+      >
+        {pending ? <Loader2Icon className="size-3.5 animate-spin" /> : <Code2Icon className="size-4" />}
+        {pending ? "Connecting..." : (children ?? "Continue with GitHub")}
+      </Button>
+      {error ? (
+        <p className="mt-4 text-left font-mono text-xs leading-6 text-red-400" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
 function resolveCallbackPath(path: string | undefined) {
-  if (!path || !path.startsWith("/") || path.startsWith("//")) {
-    return "/";
-  }
-
+  if (!path || !path.startsWith("/") || path.startsWith("//")) return "/";
   return path;
 }
