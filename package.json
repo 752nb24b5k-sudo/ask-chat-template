@@ -20,7 +20,12 @@
     "dev:all": "vercel dev --local",
     "dev:web": "next dev apps/web",
     "start:eve": "eve start",
-    "typecheck": "next typegen apps/web && tsgo --noEmit -p apps/web/tsconfig.json"
+    "typecheck": "next typegen apps/web && tsgo --noEmit -p apps/web/tsconfig.json",
+    "prepare:agent-sdk": "npm ci --prefix cloudflare-agent && node scripts/link-agent-sdk.mjs",
+    "predev": "pnpm prepare:agent-sdk",
+    "predev:web": "pnpm prepare:agent-sdk",
+    "prebuild:web": "pnpm prepare:agent-sdk",
+    "pretypecheck": "pnpm prepare:agent-sdk"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.1.0",
