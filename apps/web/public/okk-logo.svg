@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 88" fill="none">
+  <defs>
+    <linearGradient id="g" x1="8" y1="8" x2="78" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00E5FF"/>
+      <stop offset=".48" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 4)">
+    <path d="M32 17 49 7 70 19 70 42" stroke="url(#g)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M70 42 70 55 49 68 28 56" stroke="url(#g)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 56 18 50 18 27 32 17" stroke="url(#g)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="98" y="55" fill="#F5F5F5" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" letter-spacing="1">OKK</text>
+  <text x="101" y="76" fill="#A1A1AA" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" letter-spacing="4.1">DEVELOPER PLATFORM</text>
+</svg>

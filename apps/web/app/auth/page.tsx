@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeftIcon, LockKeyholeIcon, MailIcon } from "lucide-react";
 import { SignInButton } from "@/components/auth/sign-in-button";
@@ -31,9 +32,15 @@ export default function AuthPage() {
         </Link>
 
         <div className="mb-8">
-          <div className="mb-5 flex size-11 items-center justify-center border border-white/15 bg-white/[0.04] text-lg font-semibold tracking-tight">
-            O
-          </div>
+          <Image
+            alt="OKK Developer Platform"
+            className="mb-7 h-auto w-[190px]"
+            height={88}
+            priority
+            src="/okk-logo.svg"
+            unoptimized
+            width={360}
+          />
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.24em] text-white/40">
             OKK / ACCOUNT
           </p>
