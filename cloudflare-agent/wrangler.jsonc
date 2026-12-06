@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ask-chat-template-agent-staging",
+  "name": "ask-chat-template",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-06",
   "compatibility_flags": ["nodejs_compat"],
@@ -23,7 +23,13 @@
       "new_sqlite_classes": ["Assistant"]
     }
   ],
+  "secrets": {
+    "required": ["AGENT_AUTH_SECRET"]
+  },
   "previews": {
+    "vars": {
+      "WEB_ORIGIN": "https://staging-cloudflare-build-audit-ask-chat-template-web-staging.ocodejs-auth-staging.workers.dev"
+    },
     "ai": {
       "binding": "AI"
     },
