@@ -45,6 +45,48 @@ jobs:
       - name: Verify frozen install
         run: pnpm install --frozen-lockfile
 
+      - name: Commit refreshed lockfile without losing concurrent branch updates
+        if: github.ref == 'refs/heads/staging/v0-sdk-integration'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- pnpm-lock.yaml; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add pnpm-lock.yaml
+            git commit -m "chore(ask-chat-template): sync OpenNext lockfile"
+            pushed=false
+            for attempt in 1 2 3 4 5; do
+              git fetch origin staging/v0-sdk-integration
+              git rebase origin/staging/v0-sdk-integration
+              if git push origin HEAD:staging/v0-sdk-integration; then
+                pushed=true
+                break
+              fi
+            done
+            if [ "$pushed" != "true" ]; then
+              echo "Could not push lockfile after five fetch/rebase attempts."
+              exit 1
+            fi
+          else
+            echo "Lockfile already matches package.json."
+          fi
+          curl --fail-with-body -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/nextjs.yml/dispatches" \
+            -d '{"ref":"staging/v0-sdk-integration"}'
+          curl --fail-with-body -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/opennext-worker-validation.yml/dispatches" \
+            -d '{"ref":"staging/v0-sdk-integration"}'
+
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -107,37 +149,3 @@ jobs:
           echo "Ask Chat Template Worker gzip: ${gzip_kib} KiB; project acceptance: strictly below 3072 KiB gzip (3 MiB)."
           awk -v size="$gzip_kib" 'BEGIN { if (size >= 3072) exit 1 }'
 
-      - name: Commit refreshed lockfile without losing concurrent branch updates
-        if: github.ref == 'refs/heads/staging/v0-sdk-integration'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git diff --quiet -- pnpm-lock.yaml; then
-            echo "Lockfile already matches package.json."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pnpm-lock.yaml
-          git commit -m "chore(ask-chat-template): sync OpenNext lockfile"
-          pushed=false
-          for attempt in 1 2 3 4 5; do
-            git fetch origin staging/v0-sdk-integration
-            git rebase origin/staging/v0-sdk-integration
-            if git push origin HEAD:staging/v0-sdk-integration; then
-              pushed=true
-              break
-            fi
-          done
-          if [ "$pushed" != "true" ]; then
-            echo "Could not push lockfile after five fetch/rebase attempts."
-            exit 1
-          fi
-          curl --fail-with-body -X POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/opennext-worker-validation.yml/dispatches" \
-            -d '{"ref":"staging/v0-sdk-integration"}'
