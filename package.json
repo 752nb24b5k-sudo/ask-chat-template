@@ -23,7 +23,7 @@
     "typecheck": "pnpm prepare:agent-sdk && next typegen apps/web && tsgo --noEmit -p apps/web/tsconfig.json",
     "prepare:agent-sdk": "npm ci --prefix cloudflare-agent && node scripts/link-agent-sdk.mjs",
     "dev:vinext": "vite --config vite.config.ts dev",
-    "build:vinext": "vite --config vite.config.ts build",
+    "build:vinext": "vinext build --config vite.config.ts",
     "preview:vinext": "vite --config vite.config.ts preview",
     "deploy:vinext": "vinext-cloudflare deploy",
     "preview:vinext:staging": "vinext-cloudflare previews deploy --preview-name staging-cloudflare-build-audit --mode staging"
