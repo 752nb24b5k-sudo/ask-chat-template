@@ -1,78 +1,82 @@
 # Cloudflare-native backend migration
 
-Status: Cloudflare Agent backend deployed to Preview; existing chat UI is still Eve-backed.
+Status: Cloudflare Agent backend deployed to Preview. The browser chat client is implemented behind a feature flag; it is not enabled for users yet.
 
 ## Current verified staging state
 
 - Repository: `752nb24b5k-sudo/ask-chat-template`
 - Branch: `staging/cloudflare-build-audit`
-- Latest source commit at this checkpoint: `2215602378082e1eba33db36c05ee05c8dae493b`
-- Preview Worker: `ask-chat-template`
-- Stable Preview URL: https://staging-cloudflare-build-audit-ask-chat-template.ocodejs-auth-staging.workers.dev
-- Latest Preview deployment: `d86117a9-eed3-4b5b-b6a7-c5bbe3bbb5da`
-- Latest successful build: `743b8f79-a6db-487d-83e3-8f360ce2fd7a`
-- TypeScript check: passed
-- Wrangler Preview deployment: passed
-- Durable Object SQLite class: `Assistant`
-- Worker bindings present: `AI`, `Assistant`
+- Source commit: `95f10fce4e48a334e6741bc3e8fa73faf36057bf`
+- Worker: `ask-chat-template`
+- Preview URL: https://staging-cloudflare-build-audit-ask-chat-template.ocodejs-auth-staging.workers.dev
+- Latest unique deployment: https://3126f692-ask-chat-template.ocodejs-auth-staging.workers.dev
+- Deployment: `3126f692-a1f3-4451-952a-df2dc8001292` (#17)
+- Successful build: `35b24042-20a1-4723-89b3-9d1b0523bab4`
+- Root Next.js TypeScript check: passed
+- Cloudflare Agent TypeScript check: passed
+- `npm ci --prefix cloudflare-agent`: passed against committed lockfile
+- Worker startup time: 253 ms
+- Runtime bindings: `AI`, `Assistant` (SQLite Durable Object)
 
-The Worker script's workers.dev production endpoint remains disabled; Preview URLs alone are enabled. No Production deployment, DNS change, or existing database migration was performed.
+The Workers Builds Preview command runs `pnpm typecheck && npm run typecheck --prefix cloudflare-agent`.
+A separate Next.js production build was attempted after adding the missing AI SDK React package, but the build remained at
+`Creating an optimized production build ...` without further logs and was cancelled. Do not treat the Next.js production build as verified yet.
 
-## Scope
+The Worker is Preview-only. The workers.dev production endpoint remains disabled and Preview URLs are enabled. No Production deployment, DNS change, existing database migration, or runtime secret was performed.
 
-The existing Next.js application remains the user interface. The new backend is isolated in
-`cloudflare-agent/` so the current Eve-powered application can remain available while the
-Cloudflare implementation is validated. No Production Worker, DNS record, existing database,
-or secret is changed by this source-only migration.
+## Architecture implemented
 
-## Target architecture
+- **UI:** keep the existing Next.js App Router, composer, and chat shell.
+- **Agent runtime:** Cloudflare Agents SDK (`agents@0.35.0`) on a SQLite-backed Durable Object.
+- **Chat protocol:** `@cloudflare/ai-chat@0.12.4` with the AI SDK React integration.
+- **Inference:** Workers AI via `createAI`; initial model `@cf/zai-org/glm-4.7-flash`.
+- **Persistence:** Durable Object SQLite stores agent messages. Existing Neon/Drizzle chat records remain as chat-list metadata. No schema migration or data copy is performed.
+- **Authentication:** the Next.js server issues a 5-minute HS256 token after resolving the existing viewer session. The Worker validates the token and enforces the exact allowed Origin. WebSocket upgrades use the short-lived token in the query string because browser WebSocket APIs cannot set an Authorization header.
+- **Isolation:** each chat's Agent instance name is prefixed with a base64url-encoded user ID; the Worker rejects instance names outside that user's prefix.
 
-- **UI:** retain the existing Next.js App Router components and design.
-- **Agent runtime:** Cloudflare Agents SDK (`agents`) on a SQLite-backed Durable Object.
-- **Chat protocol:** `@cloudflare/ai-chat` for persisted messages and resumable streaming.
-- **Inference:** Workers AI through `createAI` from `agents/models/ai-sdk`; the initial model is
-  `@cf/zai-org/glm-4.7-flash`. Availability and free-tier quotas must be checked in the account.
-- **Authentication:** the Next.js server issues a short-lived HS256 token only after resolving the
-  existing viewer session. The Worker validates the token and enforces an exact allowed Origin.
-  The shared `AGENT_AUTH_SECRET` is intentionally not configured in source.
-- **Storage:** Durable Object SQLite for agent messages/state. Existing Neon/Drizzle chat history
-  remains untouched during the first compatibility phase; no migration or data copy is performed.
+## Files added or changed
 
-## Files introduced
-
-- `cloudflare-agent/src/assistant.ts`: Cloudflare chat agent and Workers AI model adapter.
-- `cloudflare-agent/src/auth.ts`: short-lived bearer-token validation and per-user instance prefix.
-- `cloudflare-agent/src/index.ts`: health endpoint, origin gate, auth gate, and agent routing.
+- `cloudflare-agent/src/assistant.ts`: Cloudflare chat agent and Workers AI adapter.
+- `cloudflare-agent/src/auth.ts`: JWT validation and per-user instance prefix.
+- `cloudflare-agent/src/index.ts`: health endpoint, origin gate, WebSocket/query-token authentication, and Agent routing.
 - `cloudflare-agent/wrangler.jsonc`: staging Worker name, AI binding, SQLite Durable Object.
-- `apps/web/app/api/agent-token/route.ts`: server-side token issuer for an authenticated viewer.
+- `cloudflare-agent/package.json` and `package-lock.json`: pinned Agent SDK, AI Chat, AI SDK React dependencies.
+- `apps/web/app/api/agent-token/route.ts`: short-lived server token issuer.
+- `apps/web/app/_components/cloudflare-agent-chat.tsx`: browser chat client using `useAgent` and `useAgentChat`.
+- `apps/web/app/_components/agent-chat.tsx`: backend switch and Preview label; Eve remains the fallback.
+- `scripts/link-agent-sdk.mjs`: links the isolated SDK dependencies into the Next.js app build.
+
+## Feature flag and Preview configuration
+
+The Cloudflare client is selected only when both values are present in the Next.js Preview build:
+
+- `NEXT_PUBLIC_CHAT_BACKEND=cloudflare`
+- `NEXT_PUBLIC_CLOUDFLARE_AGENT_HOST=staging-cloudflare-build-ask-chat-template.ocodejs-auth-staging.workers.dev`
+
+The host value above is illustrative; use the exact hostname from the active Worker Preview URL.
+
+Before enabling the flag, configure the same random `AGENT_AUTH_SECRET` (at least 32 characters) in the Next.js Preview runtime and Cloudflare Worker Preview secrets. Set `WEB_ORIGIN` on the Worker to the exact Next.js Preview origin. These runtime secrets and variables are not configured yet.
 
 ## Remaining work before enabling chat traffic
 
-1. Generate a random `AGENT_AUTH_SECRET` (at least 32 characters) and configure the same value
-   only in the Next.js Preview environment and the Agent Preview secret store. Do not reuse a password.
-2. Set the exact Next.js Preview origin as `WEB_ORIGIN` on the Agent Preview Worker.
-3. Commit the generated `cloudflare-agent/package-lock.json`; until then the Preview build uses
-   `npm install`, not a frozen install.
-4. Replace Eve-specific client state and message types with provider-neutral chat types.
-5. Adapt the chat client to `useAgentChat` with the short-lived bearer token. Keep the current Eve
-   client path behind a temporary feature flag until parity is verified.
-6. Verify sign-in, chat send/stream/resume, message persistence, rate limits, CORS, and mobile UI.
-7. Only after parity, remove Eve/Vercel runtime dependencies from the Cloudflare deployment path.
+1. Decide and deploy the Next.js UI to a Cloudflare-compatible Preview host; the backend Worker Preview is separate from the UI host.
+2. Configure `AGENT_AUTH_SECRET` in both Preview runtimes and `WEB_ORIGIN` on the Worker Preview.
+3. Configure the two public feature-flag variables only on the UI Preview.
+4. Run the Next.js production build in the chosen UI deployment pipeline.
+5. Verify sign-in, WebSocket authentication, chat send/stream/resume, Durable Object persistence, CORS/origin rejection, rate limits, and iPhone UI.
+6. Implement deletion propagation so deleting a chat removes its Durable Object conversation as well as its Neon chat metadata.
+7. Migrate or explicitly exclude Eve integrations (Linear, Notion, Sentry), skills, sample weather tool, and sandbox execution. Cloudflare Workers' Node compatibility does not make `child_process` or `vm` sandbox execution functional.
+8. Remove Eve/Vercel runtime dependencies only after feature parity and Preview acceptance.
 
 ## Known migration boundaries
 
-- Existing chat UI still uses `useEveAgent`, Eve events/interactions, and Eve-specific message types.
-  The new Worker is deployed but is not yet wired to the browser chat client.
-- Existing chat persistence types import Eve client event/session types. They must be replaced by
-  provider-neutral application types before the old Eve runtime can be removed.
-- Existing auth and database setup contains Vercel-specific modes and provisioning assumptions.
-  Those must be migrated independently; current Neon tables and migrations are preserved.
-- Existing Eve connections (Linear, Notion, Sentry), skills, and sample weather tool are not silently
-  carried over. Each needs an explicit Cloudflare MCP/tool adapter and integration test.
-- User-code execution and sandbox features are excluded from this first chat-runtime slice.
+- The existing browser UI still defaults to Eve. Cloudflare mode is gated and not yet enabled.
+- Chat list metadata remains in the existing database; Durable Object SQLite owns the new message history.
+- Deleting a chat currently removes the chat-list/database record but does not yet delete its Durable Object history. Do not enable production traffic until this is fixed.
+- Worker-side rate limiting has not yet been added. The existing Next.js send action has a rate limit, but direct Worker traffic needs its own enforcement.
+- The API token endpoint uses the Next.js runtime environment; Cloudflare UI hosting must expose the Preview secret through the supported runtime binding mechanism.
+- Existing Eve connections, tools, and user-code sandbox are not silently carried over.
 
 ## Rollback
 
-The current Eve application files and deployment configuration are left in place. The new Worker
-uses the isolated Preview route. Rollback consists of disabling the new Preview route and keeping
-the existing application path; no Production routing switch is part of this change.
+The existing Eve application path remains intact. Keep the Cloudflare feature flag unset to use Eve. The new Worker is isolated to Preview; no Production routing switch or DNS change is part of this migration.
