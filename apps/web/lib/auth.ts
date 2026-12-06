@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { getAppUrlHost, getEffectiveAppUrl } from "./auth-url";
+import { getAppUrlHost } from "./auth-url";
 import { db } from "./db/client";
 
 const githubClientId = process.env.GITHUB_CLIENT_ID?.trim() ?? "";
@@ -17,8 +17,10 @@ const githubProviderConfigured = Boolean(
 const googleProviderConfigured = Boolean(
   betterAuthSecret && googleClientId && googleClientSecret,
 );
-const authBaseUrl = getEffectiveAppUrl();
-const authProtocol = new URL(authBaseUrl).protocol === "https:" ? "https" : "http";
+const configuredBaseUrl =
+  process.env.BETTER_AUTH_URL?.trim() ||
+  process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+  process.env.VERCEL_URL?.trim();
 const allowedHosts = [
   "localhost:3000",
   "localhost:3001",
@@ -34,8 +36,8 @@ const allowedHosts = [
 export const auth = betterAuth({
   baseURL: {
     allowedHosts,
-    fallback: authBaseUrl,
-    protocol: authProtocol,
+    ...(configuredBaseUrl ? { fallback: configuredBaseUrl } : {}),
+    protocol: process.env.NODE_ENV === "development" ? "http" : "https",
   },
   database: drizzleAdapter(db, {
     provider: "pg",
