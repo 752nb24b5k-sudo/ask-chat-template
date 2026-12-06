@@ -123,6 +123,7 @@ jobs:
           for (const file of files) {
             const meta = JSON.parse(fs.readFileSync(file, "utf8"));
             const totals = new Map();
+            const rawTotals = new Map();
             for (const output of Object.values(meta.outputs || {})) {
               for (const [input, detail] of Object.entries(output.inputs || {})) {
                 const normalized = input.replaceAll("\\", "/");
@@ -137,6 +138,10 @@ jobs:
             }
             console.log("Largest inputs in " + file + ":");
             for (const [name, bytes] of [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20)) {
+              console.log(String(Math.round(bytes / 1024)) + " KiB  " + name);
+            }
+            console.log("Largest raw bundle inputs in " + file + ":");
+            for (const [name, bytes] of [...rawTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30)) {
               console.log(String(Math.round(bytes / 1024)) + " KiB  " + name);
             }
           }
