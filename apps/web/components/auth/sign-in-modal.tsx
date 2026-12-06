@@ -1,9 +1,8 @@
 "use client";
 
-import { LockKeyholeIcon } from "lucide-react";
+import { GithubIcon, LockKeyholeIcon } from "lucide-react";
 import { PasswordSignInForm } from "@/components/auth/password-sign-in-form";
 import { SignInButton } from "@/components/auth/sign-in-button";
-import { VercelIcon } from "@/components/icons";
 import {
   Dialog,
   DialogContent,
@@ -38,16 +37,16 @@ export function SignInModal({
             {usesPassword ? (
               <LockKeyholeIcon className="size-4 text-foreground" />
             ) : (
-              <VercelIcon className="size-4 text-foreground" />
+              <GithubIcon className="size-4 text-foreground" />
             )}
           </div>
           <DialogTitle>
-            {usesPassword ? "Enter chat password" : "Sign up or in to get started"}
+            {usesPassword ? "Enter chat password" : "Sign in to OKK"}
           </DialogTitle>
           <DialogDescription>
             {usesPassword
               ? "Use the password configured by the person who deployed this agent."
-              : "Connect your Vercel account to send messages and save sessions."}
+              : "Continue securely with your GitHub account."}
           </DialogDescription>
         </DialogHeader>
         {usesPassword ? (
@@ -60,7 +59,7 @@ export function SignInModal({
             onBeforeSignIn={onBeforeSignIn}
             variant="outline"
           >
-            Continue with Vercel
+            Continue with GitHub
           </SignInButton>
         )}
       </DialogContent>
