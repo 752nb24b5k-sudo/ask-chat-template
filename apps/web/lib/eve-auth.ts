@@ -6,7 +6,7 @@ import { getSetupStatus } from "./setup";
 export const betterAuthEveAuth: AuthFn<Request> = async (request) => {
   const setupStatus = await getSetupStatus();
 
-  if (!setupStatus.appReady || setupStatus.authMode !== "vercel") {
+  if (!setupStatus.appReady || setupStatus.authMode !== "github") {
     return null;
   }
 
