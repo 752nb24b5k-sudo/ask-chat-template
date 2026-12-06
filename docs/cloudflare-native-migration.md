@@ -51,9 +51,9 @@ The Worker is Preview-only. The workers.dev production endpoint remains disabled
 The Cloudflare client is selected only when both values are present in the Next.js Preview build:
 
 - `NEXT_PUBLIC_CHAT_BACKEND=cloudflare`
-- `NEXT_PUBLIC_CLOUDFLARE_AGENT_HOST=staging-cloudflare-build-ask-chat-template.ocodejs-auth-staging.workers.dev`
+- `NEXT_PUBLIC_CLOUDFLARE_AGENT_HOST=staging-cloudflare-build-audit-ask-chat-template.ocodejs-auth-staging.workers.dev`
 
-The host value above is illustrative; use the exact hostname from the active Worker Preview URL.
+Use the exact hostname from the active Worker Preview URL.
 
 Before enabling the flag, configure the same random `AGENT_AUTH_SECRET` (at least 32 characters) in the Next.js Preview runtime and Cloudflare Worker Preview secrets. Set `WEB_ORIGIN` on the Worker to the exact Next.js Preview origin. These runtime secrets and variables are not configured yet.
 
