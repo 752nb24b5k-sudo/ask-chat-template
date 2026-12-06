@@ -2,11 +2,7 @@ import type { SetupStatus } from "./chat/types";
 import { isDatabaseConfigured, isDatabaseSchemaReady } from "./db/client";
 
 const PASSWORD_ENV_KEY = "EVE_CHAT_PASSWORD";
-const AUTH_ENV_KEYS = [
-  "BETTER_AUTH_SECRET",
-  "NEXT_PUBLIC_VERCEL_APP_CLIENT_ID",
-  "VERCEL_APP_CLIENT_SECRET",
-] as const;
+const AUTH_ENV_KEYS = ["BETTER_AUTH_SECRET", "GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"] as const;
 
 const CONNECTION_ENV_KEYS = ["LINEAR_CONNECTOR", "NOTION_CONNECTOR", "SENTRY_CONNECTOR"] as const;
 
@@ -57,10 +53,10 @@ function createSetupStatus({
   readonly databaseSchemaReady: boolean;
 }): SetupStatus {
   const databaseConfigured = isDatabaseConfigured();
-  const vercelAuthReady = isAuthConfigured();
+  const githubAuthReady = isAuthConfigured();
   const rateLimitReady = isRateLimitConfigured();
   const databaseReady = databaseConfigured && databaseSchemaReady;
-  const fullEnvironmentReady = databaseConfigured && vercelAuthReady && rateLimitReady;
+  const fullEnvironmentReady = databaseConfigured && githubAuthReady && rateLimitReady;
   const passwordReady = isPasswordConfigured();
   const localDevReady = isLocalDevelopment();
   const connectionsAvailable = localDevReady || CONNECTION_ENV_KEYS.some(hasEnv);
@@ -68,8 +64,8 @@ function createSetupStatus({
   if (fullEnvironmentReady) {
     return {
       appReady: databaseReady,
-      authMode: "vercel",
-      authReady: vercelAuthReady,
+      authMode: "github",
+      authReady: githubAuthReady,
       connectionsAvailable,
       databaseConfigured,
       databaseReady,
@@ -105,7 +101,7 @@ function createSetupStatus({
     databaseSchemaReady,
     missing: [
       PASSWORD_ENV_KEY,
-      "or DATABASE_URL, Better Auth/Vercel OAuth, and Upstash configuration",
+      "or DATABASE_URL, BETTER_AUTH_SECRET, GitHub OAuth credentials, and Upstash configuration",
     ],
     rateLimitReady,
     storageMode: "browser",
