@@ -8,18 +8,19 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-const title = "eve Chat Template";
-const description = "Build your own chat agent with eve.";
+const title = "OKK";
+const description = "Sign in to OKK, your AI workspace.";
 const ogImage = {
   alt: title,
   height: 630,
-  url: "/eve-chat-template-og.png",
+  url: "/okk-og.png",
   width: 1200,
 };
 
 function resolveMetadataBase() {
   const configuredUrl =
     process.env.NEXT_PUBLIC_SITE_URL ??
+    process.env.BETTER_AUTH_URL ??
     process.env.VERCEL_PROJECT_PRODUCTION_URL ??
     process.env.VERCEL_URL;
 
