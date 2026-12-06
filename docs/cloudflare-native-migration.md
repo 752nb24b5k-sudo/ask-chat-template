@@ -1,6 +1,22 @@
 # Cloudflare-native backend migration
 
-Status: staging scaffold — not deployed
+Status: Cloudflare Agent backend deployed to Preview; existing chat UI is still Eve-backed.
+
+## Current verified staging state
+
+- Repository: `752nb24b5k-sudo/ask-chat-template`
+- Branch: `staging/cloudflare-build-audit`
+- Latest source commit at this checkpoint: `2215602378082e1eba33db36c05ee05c8dae493b`
+- Preview Worker: `ask-chat-template`
+- Stable Preview URL: https://staging-cloudflare-build-audit-ask-chat-template.ocodejs-auth-staging.workers.dev
+- Latest Preview deployment: `d86117a9-eed3-4b5b-b6a7-c5bbe3bbb5da`
+- Latest successful build: `743b8f79-a6db-487d-83e3-8f360ce2fd7a`
+- TypeScript check: passed
+- Wrangler Preview deployment: passed
+- Durable Object SQLite class: `Assistant`
+- Worker bindings present: `AI`, `Assistant`
+
+The Worker script's workers.dev production endpoint remains disabled; Preview URLs alone are enabled. No Production deployment, DNS change, or existing database migration was performed.
 
 ## Scope
 
@@ -25,37 +41,38 @@ or secret is changed by this source-only migration.
 ## Files introduced
 
 - `cloudflare-agent/src/assistant.ts`: Cloudflare chat agent and Workers AI model adapter.
-- `cloudflare-agent/src/auth.ts`: short-lived bearer-token validation.
+- `cloudflare-agent/src/auth.ts`: short-lived bearer-token validation and per-user instance prefix.
 - `cloudflare-agent/src/index.ts`: health endpoint, origin gate, auth gate, and agent routing.
 - `cloudflare-agent/wrangler.jsonc`: staging Worker name, AI binding, SQLite Durable Object.
 - `apps/web/app/api/agent-token/route.ts`: server-side token issuer for an authenticated viewer.
 
-## Required before Preview deployment
+## Remaining work before enabling chat traffic
 
-1. Generate and synchronize a random `AGENT_AUTH_SECRET` (at least 32 characters) in the
-   Next.js Preview environment and the new Worker Preview secret store. Do not reuse a password.
-2. Set the exact Next.js Preview origin as `WEB_ORIGIN` on the Worker.
-3. Install dependencies in `cloudflare-agent/` and generate/commit its npm lockfile.
-4. Run typecheck and Wrangler dry-run; resolve any SDK/API type mismatch.
-5. Deploy only the staging Worker to its `workers.dev` preview URL.
-6. Adapt the chat client to `useAgent` / `useAgentChat` with the short-lived bearer token.
-   Keep the current Eve client path behind a temporary feature flag until parity is verified.
-7. Verify sign-in, chat send/stream/resume, message persistence, rate limits, CORS, and mobile UI.
+1. Generate a random `AGENT_AUTH_SECRET` (at least 32 characters) and configure the same value
+   only in the Next.js Preview environment and the Agent Preview secret store. Do not reuse a password.
+2. Set the exact Next.js Preview origin as `WEB_ORIGIN` on the Agent Preview Worker.
+3. Commit the generated `cloudflare-agent/package-lock.json`; until then the Preview build uses
+   `npm install`, not a frozen install.
+4. Replace Eve-specific client state and message types with provider-neutral chat types.
+5. Adapt the chat client to `useAgentChat` with the short-lived bearer token. Keep the current Eve
+   client path behind a temporary feature flag until parity is verified.
+6. Verify sign-in, chat send/stream/resume, message persistence, rate limits, CORS, and mobile UI.
+7. Only after parity, remove Eve/Vercel runtime dependencies from the Cloudflare deployment path.
 
 ## Known migration boundaries
 
+- Existing chat UI still uses `useEveAgent`, Eve events/interactions, and Eve-specific message types.
+  The new Worker is deployed but is not yet wired to the browser chat client.
 - Existing chat persistence types import Eve client event/session types. They must be replaced by
   provider-neutral application types before the old Eve runtime can be removed.
-- Existing chat UI uses `useEveAgent`, Eve events/interactions, and Eve-specific message types.
-  This is a separate client migration; replacing the server package alone is not sufficient.
 - Existing auth and database setup contains Vercel-specific modes and provisioning assumptions.
   Those must be migrated independently; current Neon tables and migrations are preserved.
-- The current Eve connections (Linear, Notion, Sentry), skills, and sample weather tool are not
-  silently carried over. Each needs an explicit Cloudflare MCP/tool adapter and integration test.
+- Existing Eve connections (Linear, Notion, Sentry), skills, and sample weather tool are not silently
+  carried over. Each needs an explicit Cloudflare MCP/tool adapter and integration test.
 - User-code execution and sandbox features are excluded from this first chat-runtime slice.
 
 ## Rollback
 
 The current Eve application files and deployment configuration are left in place. The new Worker
-has a separate name and isolated directory. Rollback consists of disabling the new Preview route
-and keeping the existing application path; no Production routing switch is part of this change.
+uses the isolated Preview route. Rollback consists of disabling the new Preview route and keeping
+the existing application path; no Production routing switch is part of this change.
