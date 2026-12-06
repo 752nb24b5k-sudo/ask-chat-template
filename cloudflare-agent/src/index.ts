@@ -82,7 +82,7 @@ export default {
 
     return (
       (await routeAgentRequest(request, env, {
-        prefix: "/api/agents",
+        prefix: "api/agents",
         cors: corsHeaders,
       })) ?? json({ error: "Not found." }, 404, corsHeaders)
     );
