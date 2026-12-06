@@ -23,6 +23,19 @@
       "new_sqlite_classes": ["Assistant"]
     }
   ],
+  "previews": {
+    "ai": {
+      "binding": "AI"
+    },
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "Assistant",
+          "class_name": "Assistant"
+        }
+      ]
+    }
+  },
   "observability": {
     "enabled": true
   }
