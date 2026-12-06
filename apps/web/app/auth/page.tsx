@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftIcon, GithubIcon, LockKeyholeIcon, MailIcon } from "lucide-react";
+import { ArrowLeftIcon, Github, LockKeyholeIcon, MailIcon } from "lucide-react";
 import { SignInButton } from "@/components/auth/sign-in-button";
 import { Button } from "@/components/ui/button";
 
