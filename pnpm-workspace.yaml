@@ -9,6 +9,7 @@ minimumReleaseAgeExclude:
 
 allowBuilds:
   esbuild: true
+  workerd: true
 
 # Keep transitive schema validation on the patched Zod 4 release.
 overrides:
