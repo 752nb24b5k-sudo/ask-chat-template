@@ -5,10 +5,18 @@ import { nextCookies } from "better-auth/next-js";
 import { getAppUrlHost, getEffectiveAppUrl } from "./auth-url";
 import { db } from "./db/client";
 
-const vercelClientId = process.env.NEXT_PUBLIC_VERCEL_APP_CLIENT_ID?.trim() ?? "";
-const vercelClientSecret = process.env.VERCEL_APP_CLIENT_SECRET?.trim() ?? "";
+const githubClientId = process.env.GITHUB_CLIENT_ID?.trim() ?? "";
+const githubClientSecret = process.env.GITHUB_CLIENT_SECRET?.trim() ?? "";
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() ?? "";
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "";
 const betterAuthSecret = process.env.BETTER_AUTH_SECRET?.trim();
-const vercelProviderConfigured = Boolean(betterAuthSecret && vercelClientId && vercelClientSecret);
+
+const githubProviderConfigured = Boolean(
+  betterAuthSecret && githubClientId && githubClientSecret,
+);
+const googleProviderConfigured = Boolean(
+  betterAuthSecret && googleClientId && googleClientSecret,
+);
 const authBaseUrl = getEffectiveAppUrl();
 const authProtocol = new URL(authBaseUrl).protocol === "https:" ? "https" : "http";
 const allowedHosts = [
@@ -17,6 +25,7 @@ const allowedHosts = [
   "127.0.0.1:3000",
   "127.0.0.1:3001",
   "*.vercel.app",
+  "*.workers.dev",
   getAppUrlHost(process.env.BETTER_AUTH_URL),
   getAppUrlHost(process.env.VERCEL_PROJECT_PRODUCTION_URL),
   getAppUrlHost(process.env.VERCEL_URL),
@@ -35,11 +44,11 @@ export const auth = betterAuth({
     encryptOAuthTokens: true,
     accountLinking: {
       enabled: true,
-      trustedProviders: ["vercel"],
-      allowDifferentEmails: true,
+      trustedProviders: ["github", "google"],
+      allowDifferentEmails: false,
     },
   },
-  secret: betterAuthSecret ?? "eve-chat-template-unconfigured-secret",
+  secret: betterAuthSecret ?? "okk-staging-auth-not-configured",
   advanced: {
     database: {
       generateId: () => randomUUID(),
@@ -48,15 +57,25 @@ export const auth = betterAuth({
   onAPIError: {
     errorURL: "/auth/error",
   },
-  socialProviders: vercelProviderConfigured
-    ? {
-        vercel: {
-          clientId: vercelClientId,
-          clientSecret: vercelClientSecret,
-          overrideUserInfoOnSignIn: true,
-          scope: ["openid", "email", "profile"],
-        },
-      }
-    : {},
+  socialProviders: {
+    ...(githubProviderConfigured
+      ? {
+          github: {
+            clientId: githubClientId,
+            clientSecret: githubClientSecret,
+            scope: ["read:user", "user:email"],
+          },
+        }
+      : {}),
+    ...(googleProviderConfigured
+      ? {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+            scope: ["openid", "email", "profile"],
+          },
+        }
+      : {}),
+  },
   plugins: [nextCookies()],
 });
