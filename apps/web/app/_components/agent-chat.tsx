@@ -19,6 +19,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { CloudflareAgentChatSession } from "./cloudflare-agent-chat";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useChatShell, type EnabledConnections } from "@/app/_components/chat-shell-context";
 import {
@@ -72,15 +73,7 @@ function isAbortError(error: unknown) {
   return error instanceof Error && error.name === "AbortError";
 }
 
-export function AgentChatSession({
-  activeChat,
-  chatId,
-  emptyComposer,
-  onActiveChatUpdated,
-  onPendingUserMessageSettled,
-  onControllerChange,
-  pendingUserMessage,
-}: {
+export type AgentChatSessionProps = {
   readonly activeChat: ActiveChat | null;
   readonly chatId?: string | null;
   readonly emptyComposer?: ReactNode;
@@ -91,7 +84,28 @@ export function AgentChatSession({
     status: AgentChatControllerStatus,
   ) => void;
   readonly pendingUserMessage?: string | null;
-}) {
+};
+
+export function AgentChatSession(props: AgentChatSessionProps) {
+  if (
+    process.env.NEXT_PUBLIC_CHAT_BACKEND === "cloudflare" &&
+    process.env.NEXT_PUBLIC_CLOUDFLARE_AGENT_HOST
+  ) {
+    return <CloudflareAgentChatSession {...props} />;
+  }
+
+  return <EveAgentChatSession {...props} />;
+}
+
+function EveAgentChatSession({
+  activeChat,
+  chatId,
+  emptyComposer,
+  onActiveChatUpdated,
+  onPendingUserMessageSettled,
+  onControllerChange,
+  pendingUserMessage,
+}: AgentChatSessionProps) {
   const {
     activeChatId: shellActiveChatId,
     enabledConnections,
