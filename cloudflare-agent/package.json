@@ -12,7 +12,8 @@
     "@ai-sdk/provider": "^4.0.0",
     "@cloudflare/ai-chat": "0.12.4",
     "agents": "0.35.0",
-    "ai": "7.0.173"
+    "ai": "7.0.173",
+    "@ai-sdk/react": "^4.0.195"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261203.1",
