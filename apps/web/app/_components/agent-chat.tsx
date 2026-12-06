@@ -926,10 +926,18 @@ export function ErrorToast({
 export function ComposerFooterControls({ setupStatus }: { readonly setupStatus: SetupStatus }) {
   const { enabledConnections, setConnectionEnabled } = useChatShell();
 
+  const usesCloudflareAgent =
+    process.env.NEXT_PUBLIC_CHAT_BACKEND === "cloudflare" &&
+    Boolean(process.env.NEXT_PUBLIC_CLOUDFLARE_AGENT_HOST);
+
   return (
     <div className="flex min-w-0 max-w-full items-center gap-1.5 overflow-hidden">
       <ComposerHint setupStatus={setupStatus} />
-      {setupStatus.connectionsAvailable ? (
+      {usesCloudflareAgent ? (
+        <span className="inline-flex h-8 items-center px-2 text-xs text-muted-foreground">
+          Cloudflare Agent Preview
+        </span>
+      ) : setupStatus.connectionsAvailable ? (
         <IntegrationsMenu
           enabledConnections={enabledConnections}
           onConnectionEnabledChange={setConnectionEnabled}
