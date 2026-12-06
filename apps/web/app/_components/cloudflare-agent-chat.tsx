@@ -50,7 +50,7 @@ function normalizeWorkerHost(value?: string) {
 function encodeUserId(userId: string) {
   let binary = "";
   for (const byte of new TextEncoder().encode(userId)) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=/g, "");
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 
 function getMessageText(message: UIMessage) {
