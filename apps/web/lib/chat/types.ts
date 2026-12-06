@@ -7,7 +7,7 @@ export type Viewer = {
   readonly name: string;
 };
 
-export type AuthMode = "local-dev" | "password" | "unconfigured" | "vercel";
+export type AuthMode = "local-dev" | "password" | "unconfigured" | "github";
 export type StorageMode = "browser" | "database";
 
 export type ChatListItem = {
