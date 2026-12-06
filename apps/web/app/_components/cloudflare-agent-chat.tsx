@@ -38,7 +38,16 @@ const IDLE_STATUS: AgentChatControllerStatus = {
   isEmpty: true,
 };
 
-function normalizeWorkerHost(value?: string) {\n  if (!value?.trim()) return undefined;\n  try {\n    const normalized = value.trim().includes("://") ? value.trim() : `https://${value.trim()}`;\n    return new URL(normalized).host;\n  } catch {\n    return undefined;\n  }\n}\n\nfunction encodeUserId(userId: string) {
+function normalizeWorkerHost(value?: string) {
+  if (!value?.trim()) return undefined;
+  try {
+    const normalized = value.trim().includes("://") ? value.trim() : `https://${value.trim()}`;
+    return new URL(normalized).host;
+  } catch {
+    return undefined;
+  }
+}
+function encodeUserId(userId: string) {
   let binary = "";
   for (const byte of new TextEncoder().encode(userId)) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=/g, "");
