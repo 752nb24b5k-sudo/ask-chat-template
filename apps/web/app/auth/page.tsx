@@ -81,15 +81,7 @@ export default function AuthPage() {
 
           <div className="mt-8 border-t border-white/[.08] pt-5 text-center">
             <p className="text-[11px] leading-5 text-[#687181]">
-              By continuing, you agree to OKK&apos;s{" "}
-              <Link className="text-[#aab6ca] underline decoration-white/20 underline-offset-4 hover:text-white" href="/terms">
-                Terms
-              </Link>{" "}
-              and{" "}
-              <Link className="text-[#aab6ca] underline decoration-white/20 underline-offset-4 hover:text-white" href="/privacy">
-                Privacy Policy
-              </Link>
-              .
+              By continuing, you agree to OKK&apos;s Terms of Service and Privacy Policy.
             </p>
           </div>
         </div>
