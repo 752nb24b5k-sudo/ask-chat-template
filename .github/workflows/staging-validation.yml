@@ -1,0 +1,77 @@
+name: Staging validation
+
+on:
+  push:
+    branches:
+      - staging/cloudflare-build-audit
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: staging-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Build, typecheck and Preview smoke tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: staging/cloudflare-build-audit
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Activate pinned pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.21.0 --activate
+          pnpm --version
+
+      - name: Regenerate the malformed root lockfile
+        run: |
+          rm -f pnpm-lock.yaml
+          pnpm install --lockfile-only --no-frozen-lockfile
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- pnpm-lock.yaml; then
+            git add pnpm-lock.yaml
+            git commit -m "chore: regenerate pnpm lockfile"
+            git push origin HEAD:staging/cloudflare-build-audit
+          fi
+
+      - name: Install root dependencies from lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Cloudflare Agent dependencies and link SDK
+        run: pnpm prepare:agent-sdk
+
+      - name: Typecheck web application
+        run: pnpm typecheck
+
+      - name: Build vinext for Cloudflare
+        run: pnpm build:vinext
+
+      - name: Typecheck Cloudflare Agent
+        run: npm run typecheck --prefix cloudflare-agent
+
+      - name: Validate Agent Worker bundle without deploying
+        working-directory: cloudflare-agent
+        run: npx wrangler deploy --dry-run
+
+      - name: Smoke test existing Staging Preview endpoints
+        env:
+          AGENT_URL: https://staging-cloudflare-build-audit-ask-chat-template.ocodejs-auth-staging.workers.dev
+          WEB_URL: https://staging-cloudflare-build-audit-ask-chat-template-web-staging.ocodejs-auth-staging.workers.dev
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-all-errors "$AGENT_URL/health" | jq -e '.status == "ok"'
+          curl --fail --silent --show-error --retry 3 --retry-all-errors "$WEB_URL/api/bootstrap" | jq -e 'has("setupStatus") and has("viewer")'
+          code="$(curl --silent --show-error --retry 3 --retry-all-errors --output /dev/null --write-out "%{http_code}" "$WEB_URL/")"
+          test "$code" -ge 200 && test "$code" -lt 400
