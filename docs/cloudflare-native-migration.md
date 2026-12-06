@@ -6,16 +6,16 @@ Status: Cloudflare Agent backend deployed to Preview. The browser chat client is
 
 - Repository: `752nb24b5k-sudo/ask-chat-template`
 - Branch: `staging/cloudflare-build-audit`
-- Source commit: `95f10fce4e48a334e6741bc3e8fa73faf36057bf`
+- Source commit: `487f78cd06edfaf74a53453b1c07e50d79b35fe4`
 - Worker: `ask-chat-template`
 - Preview URL: https://staging-cloudflare-build-audit-ask-chat-template.ocodejs-auth-staging.workers.dev
-- Latest unique deployment: https://3126f692-ask-chat-template.ocodejs-auth-staging.workers.dev
-- Deployment: `3126f692-a1f3-4451-952a-df2dc8001292` (#17)
-- Successful build: `35b24042-20a1-4723-89b3-9d1b0523bab4`
+- Latest unique deployment: https://844056a8-ask-chat-template.ocodejs-auth-staging.workers.dev
+- Deployment: `844056a8-fb1a-4d14-ac37-89a59eda01b8` (#18)
+- Successful build: `88d31576-cb65-4c99-b4f9-60a2851fe1ad`
 - Root Next.js TypeScript check: passed
 - Cloudflare Agent TypeScript check: passed
 - `npm ci --prefix cloudflare-agent`: passed against committed lockfile
-- Worker startup time: 253 ms
+- Worker startup time: 114 ms
 - Runtime bindings: `AI`, `Assistant` (SQLite Durable Object)
 
 The Workers Builds Preview command runs `pnpm typecheck && npm run typecheck --prefix cloudflare-agent`.
@@ -30,6 +30,7 @@ The Worker is Preview-only. The workers.dev production endpoint remains disabled
 - **Agent runtime:** Cloudflare Agents SDK (`agents@0.35.0`) on a SQLite-backed Durable Object.
 - **Chat protocol:** `@cloudflare/ai-chat@0.12.4` with the AI SDK React integration.
 - **Inference:** Workers AI via `createAI`; initial model `@cf/zai-org/glm-4.7-flash`.
+- **Storage controls:** keep at most 200 persisted messages per chat and enable up to three durable turn-recovery attempts.
 - **Persistence:** Durable Object SQLite stores agent messages. Existing Neon/Drizzle chat records remain as chat-list metadata. No schema migration or data copy is performed.
 - **Authentication:** the Next.js server issues a 5-minute HS256 token after resolving the existing viewer session. The Worker validates the token and enforces the exact allowed Origin. WebSocket upgrades use the short-lived token in the query string because browser WebSocket APIs cannot set an Authorization header.
 - **Isolation:** each chat's Agent instance name is prefixed with a base64url-encoded user ID; the Worker rejects instance names outside that user's prefix.
