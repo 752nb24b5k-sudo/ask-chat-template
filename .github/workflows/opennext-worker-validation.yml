@@ -52,6 +52,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          lockfile_changed=false
           if ! git diff --quiet -- pnpm-lock.yaml; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -70,6 +71,7 @@ jobs:
               echo "Could not push lockfile after five fetch/rebase attempts."
               exit 1
             fi
+            lockfile_changed=true
           else
             echo "Lockfile already matches package.json."
           fi
@@ -79,12 +81,14 @@ jobs:
             -H "X-GitHub-Api-Version: 2022-11-28" \
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/nextjs.yml/dispatches" \
             -d '{"ref":"staging/v0-sdk-integration"}'
-          curl --fail-with-body -X POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/opennext-worker-validation.yml/dispatches" \
-            -d '{"ref":"staging/v0-sdk-integration"}'
+          if [ "$lockfile_changed" = "true" ]; then
+            curl --fail-with-body -X POST \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/opennext-worker-validation.yml/dispatches" \
+              -d '{"ref":"staging/v0-sdk-integration"}'
+          fi
 
 
       - name: Typecheck
@@ -103,6 +107,22 @@ jobs:
           pnpm exec wrangler deploy --dry-run --config=wrangler.jsonc --outdir=worker-bundle 2>&1 | tee /tmp/wrangler-dry-run.log
           echo "Largest generated Worker files:"
           find worker-bundle -type f -printf '%s %p\n' | sort -nr | head -n 20 || true
+          if [ -f worker-bundle/worker.js.map ]; then
+            node <<'MAPNODE'
+          const fs = require("node:fs");
+          const map = JSON.parse(fs.readFileSync("worker-bundle/worker.js.map", "utf8"));
+          const rows = (map.sources || []).map((source, index) => ({
+            source,
+            bytes: Buffer.byteLength((map.sourcesContent || [])[index] || ""),
+          }));
+          console.log("Largest Worker source-map inputs:");
+          for (const row of rows.sort((a, b) => b.bytes - a.bytes).slice(0, 30)) {
+            console.log(`${(row.bytes / 1024).toFixed(1)} KiB  ${row.source}`);
+          }
+          MAPNODE
+          else
+            echo "Worker source map unavailable; bundle input breakdown skipped."
+          fi
           node <<'NODE'
           const fs = require("node:fs");
           const path = require("node:path");
@@ -123,7 +143,6 @@ jobs:
           for (const file of files) {
             const meta = JSON.parse(fs.readFileSync(file, "utf8"));
             const totals = new Map();
-            const rawTotals = new Map();
             for (const output of Object.values(meta.outputs || {})) {
               for (const [input, detail] of Object.entries(output.inputs || {})) {
                 const normalized = input.replaceAll("\\", "/");
@@ -138,10 +157,6 @@ jobs:
             }
             console.log("Largest inputs in " + file + ":");
             for (const [name, bytes] of [...totals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20)) {
-              console.log(String(Math.round(bytes / 1024)) + " KiB  " + name);
-            }
-            console.log("Largest raw bundle inputs in " + file + ":");
-            for (const [name, bytes] of [...rawTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30)) {
               console.log(String(Math.round(bytes / 1024)) + " KiB  " + name);
             }
           }

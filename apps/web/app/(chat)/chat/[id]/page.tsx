@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AgentChatRouteSync } from "@/app/_components/agent-chat-route-sync";
-import { SessionChatPage } from "@/app/_components/session-chat-page";
+import { SessionChatPageLoader } from "@/app/_components/session-chat-page-loader";
 import { isProvisionalChatId } from "@/lib/chat/provisional-chat";
 import { getChatForUser } from "@/lib/db/queries";
 import { getServerViewer } from "@/lib/session";
@@ -15,11 +15,11 @@ export default async function ChatPage({
   const { id: chatId } = await params;
 
   return (
-    <SessionChatPage chatId={chatId} key={chatId}>
+    <SessionChatPageLoader chatId={chatId} key={chatId}>
       <Suspense fallback={null}>
         <ExistingChat chatId={chatId} />
       </Suspense>
-    </SessionChatPage>
+    </SessionChatPageLoader>
   );
 }
 

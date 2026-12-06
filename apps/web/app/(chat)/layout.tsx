@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { AgentChatBootstrapSync } from "@/app/_components/agent-chat-bootstrap-sync";
-import { AgentChatShell } from "@/app/_components/agent-chat-shell";
+import { AgentChatShellLoader } from "@/app/_components/agent-chat-shell-loader";
 import { listChatsPageByUser } from "@/lib/db/queries";
 import { getServerViewer } from "@/lib/session";
 import { getInitialSetupStatus, getSetupStatus } from "@/lib/setup";
@@ -9,7 +9,7 @@ export default function ChatLayout({ children }: { readonly children: ReactNode 
   const setupStatus = getInitialSetupStatus();
 
   return (
-    <AgentChatShell
+    <AgentChatShellLoader
       initialChats={[]}
       initialNextCursor={null}
       setupStatus={setupStatus}
@@ -21,7 +21,7 @@ export default function ChatLayout({ children }: { readonly children: ReactNode 
           <ResolvedChatBootstrap />
         </Suspense>
       </div>
-    </AgentChatShell>
+    </AgentChatShellLoader>
   );
 }
 
