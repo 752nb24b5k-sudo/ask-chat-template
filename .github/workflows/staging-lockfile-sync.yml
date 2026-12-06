@@ -1,0 +1,42 @@
+name: Regenerate staging lockfile
+
+on:
+  push:
+    branches:
+      - staging/cloudflare-build-audit
+
+permissions:
+  contents: write
+
+jobs:
+  update-lockfile:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout staging branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: staging/cloudflare-build-audit
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26
+
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@12.21.0
+
+      - name: Add Nitro Cloudflare compatibility dependency
+        run: pnpm add --save-dev "unenv@^2.0.0-rc.24"
+
+      - name: Commit synchronized manifest and lockfile
+        run: |
+          if git diff --quiet -- package.json pnpm-lock.yaml; then
+            echo "package.json and pnpm-lock.yaml are already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json pnpm-lock.yaml
+          git commit -m "fix: add unenv for Cloudflare Nitro builds"
+          git push origin HEAD:staging/cloudflare-build-audit
